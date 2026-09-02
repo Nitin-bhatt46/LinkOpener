@@ -1,0 +1,5 @@
+[target.x86_64-pc-windows-gnu]
+rustflags = ["-C", "linker=rust-lld"]
+
+[build]
+target-dir = "D:\\cargo-target"
