@@ -75,15 +75,12 @@ LinkOpener will use four proposed subscription tiers.
 
 *Proposed capabilities:*
 - Everything in Professional.
-- Team workspaces.
-- Multiple team members.
-- Built-in and custom roles.
-- Workspace-specific permissions.
-- Guest collaboration.
-- Invitation management.
-- Shared campaign workflows.
-- Team activity history.
-- Configurable audit access.
+- Organization / Team Admin Panel:
+  - Organization details, member/invitation management, and role assignment.
+  - Shared workspace creation, workspace permissions, and guest access management.
+  - Team campaigns, workflow oversight, and team-level notifications.
+  - Team activity history, basic audit access, and member/guest usage monitoring.
+  - Subscription entitlement/usage monitoring, organization security settings, and ownership transfer.
 - Team-level reporting.
 
 ### 2.4 Enterprise
@@ -95,11 +92,7 @@ LinkOpener will use four proposed subscription tiers.
 *Proposed capabilities:*
 - Everything in Business.
 - Enterprise SSO.
-- Advanced audit governance.
-- Organization-wide administration.
-- Advanced security policies.
-- Extended audit retention options.
-- Enterprise reporting.
+- Advanced Organization / Team Admin capabilities (organization-wide security policies, extended audit governance and retention, enterprise reporting).
 - Advanced integrations.
 - Enterprise deployment and support capabilities, subject to commercial validation.
 
@@ -126,10 +119,11 @@ LinkOpener will use four proposed subscription tiers.
 | Team collaboration | No | No | Yes | Yes |
 | Guest collaboration | No | No | Yes | Yes |
 | Custom roles | No | No | Yes | Yes |
+| Organization / Team Admin Panel | No | No | Yes | Yes |
 | Advanced audit governance | No | No | Basic | Advanced |
 | Enterprise SSO | No | No | No | Yes |
 
-> **Note:** This is a proposed matrix. Exact entitlements must be reviewed before commercial launch. Security protections, data ownership and export access must not be removed from lower plans.
+> **Note:** This is a proposed matrix. Exact entitlements must be reviewed before commercial launch. Security protections, data ownership and export access must not be removed from lower plans. The **LinkOpener Platform Admin Panel** is an internal system for the product owner and authorized platform administrators and is not a customer-facing subscription entitlement.
 
 ---
 

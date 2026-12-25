@@ -235,6 +235,24 @@ Prioritization does not remove deferred requirements from the product vision.
 
 > **Note:** Exact prices and quotas must be finalized separately.
 
+### 4.9 Organization / Team Admin Panel
+
+- Organization details management (available to Business and Enterprise plans).
+- Member, invitation, role, and guest access administration.
+- Shared workspace creation and permission configuration.
+- Team campaign and workflow oversight.
+- Team activity, audit history, and member/guest usage monitoring.
+- Subscription entitlement and usage limit monitoring.
+- Organization security settings, ownership transfer, and team-level notifications.
+
+### 4.10 LinkOpener Platform Admin Panel (Core Operations)
+
+- Internal product-owner and authorized platform-admin portal (separate authorization boundary).
+- User management (search, filter, account status, suspend/reinstate, support requests, subscription visibility).
+- Organization management (view organizations, status management, issue investigation, authorized scoped support access).
+- Subscription management (manage plans, pricing, entitlements, usage limits, subscription/billing status).
+- Core platform audit logs, platform administrator management with mandatory MFA, and least-privilege permissions.
+
 ---
 
 ## 5. Future — Enterprise and Automation
@@ -271,6 +289,14 @@ Prioritization does not remove deferred requirements from the product vision.
 - Broader browser compatibility.
 - Advanced enterprise deployment.
 - Centralized organization management.
+
+### 5.5 LinkOpener Platform Admin Panel (Advanced Operations)
+
+- Platform-wide analytics and usage dashboards.
+- Feature availability and feature-flag rollout controls.
+- System announcements and targeted notifications.
+- Advanced platform security monitoring.
+- Maintenance and service configuration controls.
 
 ---
 
@@ -322,13 +348,15 @@ The following foundations should be designed early even when the corresponding u
 8. Roles and permissions.
 9. Guest access.
 10. Subscription and billing integration.
-11. Security validation and QA.
+11. Organization / Team Admin Panel.
+12. LinkOpener Platform Admin Panel (Core Operations).
+13. Security validation and QA.
 
 ### Future Implementation Order
 
 1. Enterprise SSO.
 2. Advanced audit governance.
-3. Advanced security monitoring.
+3. Advanced security monitoring and Platform Admin advanced operations.
 4. Automation and integrations.
 5. Platform expansion.
 
@@ -359,6 +387,7 @@ The following foundations should be designed early even when the corresponding u
 - Workspace isolation is tested.
 - Subscription entitlements are enforced.
 - Audit and activity records are reliable.
+- Organization Admin and Platform Admin boundaries, MFA, and support-access auditing are verified.
 
 ### Future Exit Criteria
 

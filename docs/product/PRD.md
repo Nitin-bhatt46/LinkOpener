@@ -577,7 +577,90 @@ Important events include member removal, ownership transfer, guest revocation, a
 
 ---
 
-## 11. Subscription and Commercial Model
+## 11. Administration Systems
+
+LinkOpener must provide two distinct administration systems with strict authorization boundaries.
+
+### 11.1 Organization / Team Admin Panel
+
+Available to customers with eligible Business/Team or Enterprise subscriptions.
+
+The organization owner or authorized administrators can:
+
+- Manage organization details.
+- Manage members and invitations.
+- Assign and manage roles.
+- Manage guest access.
+- Create and manage shared workspaces.
+- Configure workspace permissions.
+- Manage team campaigns and workflows.
+- View team activity and audit history.
+- Monitor member and guest usage.
+- Monitor subscription entitlements and usage limits.
+- Manage organization security settings.
+- Transfer organization ownership.
+- Configure team-level notifications.
+
+**Confirmed decisions:**
+
+- Organization administration must respect all role, permission, guest, ownership, and audit requirements defined in Sections 8, 9, and 10.
+- Organization administrators must only manage organizations and resources they are explicitly authorized to access.
+
+### 11.2 LinkOpener Platform Admin Panel
+
+This is an internal administration system for the LinkOpener product owner and authorized platform administrators.
+
+*Proposed capabilities:*
+
+**User Management**
+- View registered users.
+- Search and filter users.
+- View account status.
+- Suspend and reinstate accounts.
+- Manage account support requests.
+- View relevant account and subscription information.
+
+**Organization Management**
+- View all organizations.
+- View organization details.
+- Manage organization status.
+- Investigate organization-level issues.
+- Provide controlled support access where authorized.
+
+**Subscription Management**
+- Create and manage subscription plans.
+- Configure plan pricing.
+- Configure feature entitlements.
+- Configure usage limits.
+- Manage subscription status.
+- View billing and payment status.
+
+**Platform Management**
+- Platform analytics and usage.
+- Feature availability and feature flags.
+- System announcements and notifications.
+- Security monitoring.
+- Platform audit logs.
+- Platform administrator management.
+- Maintenance and service configuration.
+
+### 11.3 Administrative Security and Isolation
+
+**Confirmed security requirements:**
+
+- The Organization / Team Admin Panel and LinkOpener Platform Admin Panel must have separate authorization boundaries.
+- Organization administrators cannot access global platform administration.
+- Organization administrators cannot manage other organizations.
+- Platform administrators require explicitly assigned permissions.
+- Sensitive administrative actions must be audited.
+- Multi-Factor Authentication (MFA) is required for platform administrators.
+- Support least-privilege permissions across both administration systems.
+- Never expose passwords, secrets, or authentication tokens in either admin panel.
+- Any exceptional support access to customer data must be explicitly authorized, scoped, time-bounded, and audited.
+
+---
+
+## 12. Subscription and Commercial Model
 
 LinkOpener is intended to be a commercial product with subscription-based feature entitlements.
 
@@ -609,7 +692,7 @@ LinkOpener is intended to be a commercial product with subscription-based featur
 
 ---
 
-## 12. Non-Functional Requirements
+## 13. Non-Functional Requirements
 
 ### Performance
 
@@ -657,7 +740,7 @@ LinkOpener is intended to be a commercial product with subscription-based featur
 
 ---
 
-## 13. Existing Application Baseline
+## 14. Existing Application Baseline
 
 The existing LinkOpener application uses:
 
@@ -677,7 +760,7 @@ The current application is the starting point—not the final architecture.
 
 ---
 
-## 14. Proposed Delivery Roadmap
+## 15. Proposed Delivery Roadmap
 
 | Phase | Scope | Deliverable |
 |---|---|---|
@@ -697,7 +780,7 @@ The current application is the starting point—not the final architecture.
 
 ---
 
-## 15. Acceptance Principles
+## 16. Acceptance Principles
 
 The product will not be considered ready merely because screens are implemented.
 
@@ -715,7 +798,7 @@ Security, data isolation and browser launch behavior must be verified rather tha
 
 ---
 
-## 16. Open Decisions and Validation Register
+## 17. Open Decisions and Validation Register
 
 These are not reasons to stop the PRD. They are items to resolve during the appropriate phase.
 
@@ -733,6 +816,8 @@ These are not reasons to stop the PRD. They are items to resolve during the appr
 | Audit retention | Define supported retention periods |
 | Suspicious activity | Define detection rules and false-positive handling |
 | Data architecture | Finalize persistence and synchronization strategy |
+| Platform support access | Define customer consent, scoping, and time-bound audit rules for exceptional support access |
+| Feature flags & announcements | Select delivery mechanism for platform feature flags and system announcements |
 
 ---
 
