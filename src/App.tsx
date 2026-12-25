@@ -6,7 +6,9 @@ import { readUrlsFromClipboard } from "./utils/clipboard";
 import { validateUrl } from "./utils/validation";
 import { invoke } from "@tauri-apps/api/core";
 import { UrlGroup } from "./types";
-import { loadGroups, saveGroups } from "./utils/storage";
+import { loadGroups, saveGroups, loadDefaultBrowser, saveDefaultBrowser } from "./utils/storage";
+import { enableTauriClipboardFallback } from "./utils/clipboard";
+import { Settings, Sun, Moon, Monitor } from "lucide-react";
 import { GroupsSidebar } from "./components/GroupsSidebar";
 import "./App.css";
 
@@ -30,6 +32,33 @@ function App() {
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
+  // Settings State
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [tempDefaultBrowser, setTempDefaultBrowser] = useState<string>("");
+  const [clipboardPermission, setClipboardPermission] = useState<string>("Unknown");
+
+  // Theme State
+  const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(() => {
+    return (localStorage.getItem('app-theme') as 'light' | 'dark' | 'system') || 'system';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'system') {
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    } else {
+      root.setAttribute('data-theme', theme);
+    }
+    localStorage.setItem('app-theme', theme);
+  }, [theme]);
+  
+  const cycleTheme = () => {
+    if (theme === 'system') setTheme('light');
+    else if (theme === 'light') setTheme('dark');
+    else setTheme('system');
+  };
+
   // Load installed browsers and groups on application mount
   useEffect(() => {
     setGroups(loadGroups());
@@ -37,8 +66,13 @@ function App() {
       try {
         const detected: Browser[] = await invoke("get_installed_browsers");
         setBrowsers(detected);
-        if (detected.length > 0) {
+        const savedDefault = loadDefaultBrowser();
+        if (savedDefault && detected.some(b => b.id === savedDefault)) {
+          setSelectedBrowser(savedDefault);
+          setTempDefaultBrowser(savedDefault);
+        } else if (detected.length > 0) {
           setSelectedBrowser(detected[0].id);
+          setTempDefaultBrowser(detected[0].id);
         } else {
           setSelectedBrowser("");
         }
@@ -75,6 +109,36 @@ function App() {
       return () => clearTimeout(timer);
     }
   }, [notification]);
+
+  // Check clipboard permission when settings open
+  useEffect(() => {
+    if (isSettingsOpen) {
+      navigator.permissions.query({ name: "clipboard-read" as any })
+        .then(result => {
+          if (result.state === "denied") {
+            setClipboardPermission("Blocked");
+          } else {
+            setClipboardPermission("Allowed");
+          }
+        })
+        .catch(() => setClipboardPermission("Unknown"));
+    }
+  }, [isSettingsOpen]);
+
+  const handleApplySettings = () => {
+    if (tempDefaultBrowser) {
+      saveDefaultBrowser(tempDefaultBrowser);
+      setSelectedBrowser(tempDefaultBrowser);
+    }
+    setIsSettingsOpen(false);
+    showToast("Settings applied.", "success");
+  };
+
+  const handleReenableClipboard = () => {
+    enableTauriClipboardFallback();
+    setClipboardPermission("Allowed (Fallback Enabled)");
+    showToast("Clipboard access restored.", "success");
+  };
 
   const showToast = (message: string, type: "success" | "error" | "info") => {
     setNotification({ message, type });
@@ -132,6 +196,12 @@ function App() {
       setErrors(updatedErrors);
       setAddedRowIndex(-1);
     }
+  };
+
+  const handleClearAll = () => {
+    setUrls([""]);
+    setErrors([null]);
+    setAddedRowIndex(-1);
   };
 
   const handlePasteLinks = async () => {
@@ -326,7 +396,6 @@ function App() {
 
   const isLaunchDisabled = isLoadingBrowsers || browsers.length === 0;
   const validUrlCount = urls.filter(u => u.trim() !== "" && validateUrl(u.trim()).isValid).length;
-  const selectedBrowserName = browsers.find(b => b.id === selectedBrowser)?.name || "";
 
   return (
     <div className="app-container">
@@ -355,18 +424,44 @@ function App() {
         </div>
       )}
 
-      <div className="glass-card main-utility-card">
+      <div className="main-utility-card">
         <header className="app-header flex-header">
           <div className="header-text">
             <h1 className="title">Multi Browser Launcher</h1>
-            <p className="subtitle">Open your links, instantly.</p>
+            <p className="subtitle">Paste your links, choose a browser, and open them together.</p>
           </div>
-          <button className="btn-secondary groups-btn" onClick={() => setIsSidebarOpen(true)}>
-            📁 Saved Groups
-          </button>
+          <div className="header-controls">
+            <button className="btn-secondary theme-btn" onClick={cycleTheme} aria-label="Toggle Theme">
+              {theme === 'system' ? <Monitor size={18} /> : theme === 'light' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button className="btn-secondary groups-btn" onClick={() => setIsSidebarOpen(true)}>
+              📁 Saved Groups
+            </button>
+            <button className="btn-secondary settings-btn" onClick={() => {
+              setTempDefaultBrowser(selectedBrowser);
+              setIsSettingsOpen(true);
+            }} aria-label="Settings">
+              <Settings size={20} />
+            </button>
+          </div>
         </header>
 
         <main className="app-content">
+          <div className="browser-launch-row">
+            <BrowserSelect
+              browsers={browsers}
+              selectedBrowser={selectedBrowser}
+              onChange={setSelectedBrowser}
+              isLoading={isLoadingBrowsers}
+            />
+            <ActionButtons 
+              onLaunch={handleLaunch} 
+              disabled={isLaunchDisabled}
+              validUrlCount={validUrlCount}
+              launchStatus={launchStatus}
+            />
+          </div>
+
           <UrlList
             urls={urls}
             errors={errors}
@@ -378,22 +473,8 @@ function App() {
             onUrlBlur={handleUrlBlur}
             onSaveGroup={handleSaveGroup}
             onUpdateGroup={handleUpdateGroup}
+            onClearAll={handleClearAll}
             activeGroupName={groups.find(g => g.id === activeGroupId)?.name || null}
-          />
-
-          <BrowserSelect
-            browsers={browsers}
-            selectedBrowser={selectedBrowser}
-            onChange={setSelectedBrowser}
-            isLoading={isLoadingBrowsers}
-          />
-
-          <ActionButtons 
-            onLaunch={handleLaunch} 
-            disabled={isLaunchDisabled}
-            validUrlCount={validUrlCount}
-            selectedBrowserName={selectedBrowserName}
-            launchStatus={launchStatus}
           />
         </main>
       </div>
@@ -408,6 +489,67 @@ function App() {
         onDeleteGroup={handleDeleteGroup}
         onRenameGroup={handleRenameGroup}
       />
+
+      {isSettingsOpen && (
+        <div className="settings-overlay">
+          <div className="settings-modal">
+            <div className="settings-header">
+              <div className="settings-header-text">
+                <h2>Settings</h2>
+                <p>Manage your launcher preferences.</p>
+              </div>
+              <button 
+                className="settings-close-btn" 
+                onClick={() => setIsSettingsOpen(false)} 
+                aria-label="Close Settings"
+              >
+                ×
+              </button>
+            </div>
+            
+            <div className="settings-section">
+              <div className="settings-section-title">CLIPBOARD</div>
+              <label>Clipboard Access</label>
+              <p className="settings-desc">Allow clipboard access for Paste Multiple Links.</p>
+              
+              <div className="settings-status-row">
+                <div className="settings-status">
+                  <span className={`status-dot ${clipboardPermission.includes("Allowed") ? "status-allowed" : "status-blocked"}`}></span>
+                  {clipboardPermission.includes("Allowed") ? "Allowed" : "Blocked"}
+                </div>
+                <button 
+                  className="btn-secondary"
+                  onClick={handleReenableClipboard}
+                >
+                  Re-enable Clipboard Access
+                </button>
+              </div>
+            </div>
+
+            <hr className="settings-divider" />
+
+            <div className="settings-section">
+              <div className="settings-section-title">DEFAULT BROWSER</div>
+              <label>Default Browser</label>
+              <p className="settings-desc">Choose the browser used by default when the app starts.</p>
+              <select 
+                className="browser-select-dropdown settings-dropdown"
+                value={tempDefaultBrowser}
+                onChange={(e) => setTempDefaultBrowser(e.target.value)}
+              >
+                {browsers.map(b => (
+                  <option key={b.id} value={b.id}>{b.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="settings-actions">
+              <button className="btn-secondary" onClick={() => setIsSettingsOpen(false)}>Cancel</button>
+              <button className="btn-primary" onClick={handleApplySettings}>Apply</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

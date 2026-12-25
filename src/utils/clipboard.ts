@@ -1,10 +1,24 @@
+import { readText } from "@tauri-apps/plugin-clipboard-manager";
+
+let useTauriClipboard = false;
+
+export function enableTauriClipboardFallback() {
+  useTauriClipboard = true;
+}
+
 export async function readUrlsFromClipboard(): Promise<string[]> {
-  if (!navigator.clipboard || !navigator.clipboard.readText) {
-    throw new Error("Clipboard API is not supported in this environment.");
-  }
-  
   try {
-    const text = await navigator.clipboard.readText();
+    let text = "";
+    
+    if (useTauriClipboard) {
+      text = await readText();
+    } else {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        throw new Error("Clipboard API is not supported in this environment.");
+      }
+      text = await navigator.clipboard.readText();
+    }
+
     if (!text || text.trim() === "") {
       throw new Error("Clipboard is empty.");
     }
@@ -26,6 +40,6 @@ export async function readUrlsFromClipboard(): Promise<string[]> {
     ) {
       throw error;
     }
-    throw new Error("Could not access clipboard. Please grant permission when prompted.");
+    throw new Error("Could not access clipboard. Please grant permission when prompted or re-enable via Settings.");
   }
 }

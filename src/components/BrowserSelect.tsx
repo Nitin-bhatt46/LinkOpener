@@ -28,7 +28,7 @@ const getBrowserIcon = (id: string) => {
     case "opera":
       return <Globe color="#FF1B2D" size={18} />;
     default:
-      return <Globe color="#94a3b8" size={18} />;
+      return <Globe color="#4B5563" size={18} />;
   }
 };
 

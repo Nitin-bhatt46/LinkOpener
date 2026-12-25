@@ -12,6 +12,7 @@ interface UrlListProps {
   onUrlBlur: (index: number) => void;
   onSaveGroup: () => void;
   onUpdateGroup: () => void;
+  onClearAll: () => void;
   activeGroupName: string | null;
 }
 
@@ -26,6 +27,7 @@ export const UrlList: React.FC<UrlListProps> = ({
   onUrlBlur,
   onSaveGroup,
   onUpdateGroup,
+  onClearAll,
   activeGroupName,
 }) => {
   return (
@@ -34,21 +36,7 @@ export const UrlList: React.FC<UrlListProps> = ({
         <label className="section-label">Links</label>
         <span className="section-subtitle">Add the pages you want to open.</span>
       </div>
-      <div className="url-inputs-container">
-        {urls.map((url, index) => (
-          <UrlInput
-            key={index}
-            index={index}
-            value={url}
-            onChange={(val) => onUrlChange(index, val)}
-            onRemove={() => onRemoveUrl(index)}
-            shouldFocus={index === addedRowIndex}
-            error={errors[index] || null}
-            onBlur={() => onUrlBlur(index)}
-          />
-        ))}
-      </div>
-      <div className="url-controls-row">
+      <div className="url-controls-row" style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
         <button type="button" className="btn-secondary" onClick={onAddUrl}>
           + Add Link
         </button>
@@ -64,6 +52,24 @@ export const UrlList: React.FC<UrlListProps> = ({
             Save as Group
           </button>
         )}
+        <button type="button" className="btn-secondary" onClick={onClearAll}>
+          Clear All
+        </button>
+      </div>
+
+      <div className="url-inputs-container">
+        {urls.map((url, index) => (
+          <UrlInput
+            key={index}
+            index={index}
+            value={url}
+            onChange={(val) => onUrlChange(index, val)}
+            onRemove={() => onRemoveUrl(index)}
+            shouldFocus={index === addedRowIndex}
+            error={errors[index] || null}
+            onBlur={() => onUrlBlur(index)}
+          />
+        ))}
       </div>
     </div>
   );
